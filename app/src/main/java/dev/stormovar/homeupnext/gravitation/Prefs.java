@@ -19,13 +19,14 @@ public final class Prefs {
     public static final String DOCK = "dock";
     public static final String WIDGETS = "widgets";
     public static final String ROTATE = "rotate";
+    public static final String TAP_OPEN = "tap_open";    // taps on unhinged icons still open apps
     public static final String STRENGTH = "strength";       // percent, 25..300
     public static final String BOUNCE = "bounce";           // percent, 0..90
     public static final String FRICTION = "friction";       // percent, 0..100
     public static final String SIZE = "size";               // percent of cell, 40..110
     public static final String SENSITIVITY = "sensitivity"; // 1..10
 
-    public boolean enabled = true, shake = true, finger = true, dock = true, widgets = false, rotate = true;
+    public boolean enabled = true, shake = true, finger = true, dock = true, widgets = false, rotate = true, tapOpen = false;
     public int strength = 100, bounce = 35, friction = 40, size = 72, sensitivity = 5;
 
     public static Prefs from(SharedPreferences sp) {
@@ -36,6 +37,7 @@ public final class Prefs {
         p.dock = sp.getBoolean(DOCK, p.dock);
         p.widgets = sp.getBoolean(WIDGETS, p.widgets);
         p.rotate = sp.getBoolean(ROTATE, p.rotate);
+        p.tapOpen = sp.getBoolean(TAP_OPEN, p.tapOpen);
         p.strength = sp.getInt(STRENGTH, p.strength);
         p.bounce = sp.getInt(BOUNCE, p.bounce);
         p.friction = sp.getInt(FRICTION, p.friction);
@@ -52,6 +54,7 @@ public final class Prefs {
         b.putBoolean(DOCK, dock);
         b.putBoolean(WIDGETS, widgets);
         b.putBoolean(ROTATE, rotate);
+        b.putBoolean(TAP_OPEN, tapOpen);
         b.putInt(STRENGTH, strength);
         b.putInt(BOUNCE, bounce);
         b.putInt(FRICTION, friction);
@@ -69,6 +72,7 @@ public final class Prefs {
         p.dock = b.getBoolean(DOCK, p.dock);
         p.widgets = b.getBoolean(WIDGETS, p.widgets);
         p.rotate = b.getBoolean(ROTATE, p.rotate);
+        p.tapOpen = b.getBoolean(TAP_OPEN, p.tapOpen);
         p.strength = b.getInt(STRENGTH, p.strength);
         p.bounce = b.getInt(BOUNCE, p.bounce);
         p.friction = b.getInt(FRICTION, p.friction);

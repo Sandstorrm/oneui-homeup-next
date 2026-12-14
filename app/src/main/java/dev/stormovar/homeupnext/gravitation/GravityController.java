@@ -15,6 +15,7 @@ import android.os.SystemClock;
 import android.view.Choreographer;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.view.animation.OvershootInterpolator;
 import android.widget.Toast;
@@ -353,9 +354,10 @@ final class GravityController implements SensorEventListener, Choreographer.Fram
 
     /** Returns true to swallow the touch (icons are unhinged and finger gravity is on). */
     boolean onTouch(MotionEvent e) {
-        if (!active || !prefs.finger) return false;
+        if (injecting || !active || !prefs.finger) return false;
         int action = e.getActionMasked();
         boolean down = action != MotionEvent.ACTION_UP && action != MotionEvent.ACTION_CANCEL;
+        if (prefs.tapOpen && trackTap(e)) down = false; // a press on an icon doesn't pull icons
         int[] pos = new int[2];
         for (World w : worlds) {
             w.holder.getLocationOnScreen(pos);
@@ -364,6 +366,112 @@ final class GravityController implements SensorEventListener, Choreographer.Fram
             w.physics.fingerY = e.getRawY() - pos[1];
         }
         return true;
+    }
+
+    // ---- tap to open ------------------------------------------------------------------------
+
+    private boolean injecting;
+    private View tapTarget;
+    private float tapX, tapY;
+    private long tapDown;
+
+    /**
+     * Follows a possible tap on an unhinged icon. Returns true while the press could still be a
+     * tap on an icon. On a clean tap (short, barely moved) the icon is clicked.
+     */
+    private boolean trackTap(MotionEvent e) {
+        switch (e.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                tapTarget = iconAt(e.getRawX(), e.getRawY());
+                tapX = e.getRawX();
+                tapY = e.getRawY();
+                tapDown = e.getEventTime();
+                return tapTarget != null;
+            case MotionEvent.ACTION_MOVE:
+                if (tapTarget != null && Math.hypot(e.getRawX() - tapX, e.getRawY() - tapY)
+                        > ViewConfiguration.get(activity).getScaledTouchSlop()) tapTarget = null;
+                return tapTarget != null;
+            case MotionEvent.ACTION_POINTER_DOWN:
+            case MotionEvent.ACTION_CANCEL:
+                tapTarget = null;
+                return false;
+            case MotionEvent.ACTION_UP:
+                View v = tapTarget;
+                tapTarget = null;
+                if (v == null || e.getEventTime() - tapDown > ViewConfiguration.getLongPressTimeout()) return false;
+                final float x = e.getRawX(), y = e.getRawY();
+                // Post so the launcher sees the click after this touch stream has finished.
+                activity.getWindow().getDecorView().post(() -> MainHook.safe(() -> openIcon(v, x, y)));
+                return true;
+            default:
+                return tapTarget != null;
+        }
+    }
+
+    /** The unhinged icon drawn under a screen point, using its current translation and rotation. */
+    private View iconAt(float rawX, float rawY) {
+        int[] pos = new int[2];
+        android.graphics.Matrix inv = new android.graphics.Matrix();
+        float[] pt = new float[2];
+        for (int i = worlds.size() - 1; i >= 0; i--) {
+            World w = worlds.get(i);
+            w.holder.getLocationOnScreen(pos);
+            for (int j = w.views.size() - 1; j >= 0; j--) {
+                View v = w.views.get(j);
+                pt[0] = rawX - pos[0] - v.getLeft();
+                pt[1] = rawY - pos[1] - v.getTop();
+                if (!v.getMatrix().invert(inv)) continue;
+                inv.mapPoints(pt);
+                if (pt[0] >= 0 && pt[1] >= 0 && pt[0] < v.getWidth() && pt[1] < v.getHeight()) return v;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Opens what a tapped icon stands for. Tries the icon's own click listener first; if it has
+     * none, replays the tap through the window so the launcher handles it as a normal touch
+     * (Android's hit testing follows the icon's translation and rotation).
+     */
+    private void openIcon(View icon, float rawX, float rawY) {
+        if (!active || !icon.isAttachedToWindow()) return;
+        View clickable = clickableIn(icon, 0);
+        if (clickable != null && clickable.performClick()) {
+            MainHook.log("tap opened " + icon.getClass().getSimpleName() + " via " + clickable.getClass().getSimpleName() + ".performClick");
+            return;
+        }
+        View decor = activity.getWindow().getDecorView();
+        int[] d = new int[2];
+        decor.getLocationOnScreen(d);
+        float x = rawX - d[0], y = rawY - d[1];
+        long t = SystemClock.uptimeMillis();
+        MotionEvent down = MotionEvent.obtain(t, t, MotionEvent.ACTION_DOWN, x, y, 0);
+        MotionEvent up = MotionEvent.obtain(t, t + 40, MotionEvent.ACTION_UP, x, y, 0);
+        down.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
+        up.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
+        injecting = true;
+        try {
+            activity.dispatchTouchEvent(down);
+            activity.dispatchTouchEvent(up);
+        } finally {
+            injecting = false;
+            down.recycle();
+            up.recycle();
+        }
+        MainHook.log("tap opened " + icon.getClass().getSimpleName() + " via replayed touch");
+    }
+
+    /** The icon itself if it is clickable, else its largest clickable descendant. */
+    private static View clickableIn(View v, int depth) {
+        if (v.isClickable() && v.hasOnClickListeners()) return v;
+        if (depth >= 6 || !(v instanceof ViewGroup)) return null;
+        ViewGroup g = (ViewGroup) v;
+        View best = null;
+        for (int i = 0; i < g.getChildCount(); i++) {
+            View c = clickableIn(g.getChildAt(i), depth + 1);
+            if (c != null && (best == null || c.getWidth() * c.getHeight() > best.getWidth() * best.getHeight())) best = c;
+        }
+        return best;
     }
 
     // ---- view search -----------------------------------------------------------------------

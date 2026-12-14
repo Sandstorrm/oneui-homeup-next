@@ -83,8 +83,10 @@ public class SettingsActivity extends Activity implements SensorEventListener {
         box.addView(sectionLabel("Behaviour"));
         List<View> general = new ArrayList<>();
         general.add(switchRow("Shake to unhinge", "Shake again to put the icons back", Prefs.SHAKE, true));
-        general.add(switchRow("Finger gravity", "While unhinged, icons are pulled toward your finger. Touches don't open apps "
-                + "or swipe pages until you shake again or press Home", Prefs.FINGER, true));
+        general.add(switchRow("Finger gravity", "While unhinged, icons are pulled toward your finger. Touches don't swipe pages "
+                + "until you shake again or press Home, and only open apps if the option below is on", Prefs.FINGER, true));
+        general.add(switchRow("Open apps while unhinged", "Tap a fallen icon to open its app, wherever it has landed. Drags still pull the icons around",
+                Prefs.TAP_OPEN, false));
         general.add(switchRow("Spin", "Icons rotate as they roll and collide", Prefs.ROTATE, true));
         box.addView(group(general));
 
