@@ -7,8 +7,8 @@ android {
         applicationId 'dev.stormovar.homeupnext'
         minSdk 33          // One UI 5+ (Android 13+)
         targetSdk 35
-        versionCode 7
-        versionName '1.0.6'
+        versionCode 8
+        versionName '1.0.7'
     }
     signingConfigs {
         // Fixed key committed to this private repo (same approach as the standalone modules), so
