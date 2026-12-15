@@ -56,6 +56,9 @@ public class HomeActivity extends Activity {
             new Feature("gravitation", dev.stormovar.homeupnext.gravitation.SettingsActivity.class,
                     "Gravitation", "Shake your phone and the icons fall, tilt and bounce",
                     "Off · shaking does nothing"),
+            new Feature("taskchanger", dev.stormovar.homeupnext.taskchanger.SettingsActivity.class,
+                    "Task changer", "New styles and opening animations for the recent apps cards",
+                    "Off · cards look the way One UI draws them"),
     };
 
     private M3.Colors col;

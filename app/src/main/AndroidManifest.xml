@@ -33,6 +33,8 @@
             android:label="Page effects" android:theme="@android:style/Theme.DeviceDefault.DayNight" />
         <activity android:name=".gravitation.SettingsActivity" android:exported="false"
             android:label="Gravitation" android:theme="@android:style/Theme.DeviceDefault.DayNight" />
+        <activity android:name=".taskchanger.SettingsActivity" android:exported="false"
+            android:label="Task changer" android:theme="@android:style/Theme.DeviceDefault.DayNight" />
 
         <!-- Read by the hooks inside One UI Home: each feature's settings (read-only), plus debug
              logs and Cylinder's effect scripts. -->
@@ -44,5 +46,7 @@
             android:authorities="dev.stormovar.homeupnext.cylinder" android:exported="true" />
         <provider android:name=".gravitation.PrefsProvider"
             android:authorities="dev.stormovar.homeupnext.gravitation" android:exported="true" />
+        <provider android:name=".taskchanger.SettingsProvider"
+            android:authorities="dev.stormovar.homeupnext.taskchanger" android:exported="true" />
     </application>
 </manifest>

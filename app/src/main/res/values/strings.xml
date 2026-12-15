@@ -1,4 +1,4 @@
 <resources>
     <string name="app_name">HomeUp Next</string>
-    <string name="xposed_description">One UI home screen tweaks in one module: iOS-style unlock animation, app open animation, Cylinder page effects and Gravitation. Scope: One UI Home and System Framework.</string>
+    <string name="xposed_description">One UI home screen tweaks in one module: iOS-style unlock animation, app open animation, Cylinder page effects, Gravitation and task changer styles. Scope: One UI Home and System Framework.</string>
 </resources>
