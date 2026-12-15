@@ -16,7 +16,9 @@ return function(page, offset, screen_width, screen_height)
       percent2 = ((width-icon_centerx) / width)
     end
 
-    local angle = -percent*(1 + percent2*2) *  quarter
+    -- HomeUp Next: the base angle was 1 (neighbouring pages 90 degrees apart, a wide gap).
+    -- 0.5 puts them 45 degrees apart; the fan-out across a page (percent2*2) is unchanged.
+    local angle = -percent*(0.5 + percent2*2) *  quarter
     --angle = angle * (percent*percent*2)
     icon:translate(icon_center_offsetx, radius4icon, 0)
     icon:rotate(angle, 0, 0, 1)
