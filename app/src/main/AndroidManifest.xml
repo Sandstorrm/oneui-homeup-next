@@ -38,6 +38,8 @@
         <activity android:name=".BackupActivity" android:exported="false"
             android:label="Back up and restore" android:theme="@android:style/Theme.DeviceDefault.DayNight" />
 
+        <activity android:name=".mediaoutput.SettingsActivity" android:exported="false"
+            android:label="Media output" android:theme="@android:style/Theme.DeviceDefault.DayNight" />
         <!-- Read by the hooks inside One UI Home: each feature's settings (read-only), plus debug
              logs and Cylinder's effect scripts. -->
         <provider android:name=".unlock.SettingsProvider"
@@ -50,5 +52,7 @@
             android:authorities="dev.stormovar.homeupnext.gravitation" android:exported="true" />
         <provider android:name=".taskchanger.SettingsProvider"
             android:authorities="dev.stormovar.homeupnext.taskchanger" android:exported="true" />
+        <provider android:name=".mediaoutput.SettingsProvider"
+            android:authorities="dev.stormovar.homeupnext.mediaoutput" android:exported="true" />
     </application>
 </manifest>

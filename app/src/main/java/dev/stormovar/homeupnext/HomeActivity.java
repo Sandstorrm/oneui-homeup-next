@@ -68,6 +68,9 @@ public class HomeActivity extends Activity {
             new Feature("taskchanger", dev.stormovar.homeupnext.taskchanger.SettingsActivity.class,
                     R.drawable.ic_feat_taskchanger, 0xFFFF5C86,
                     "Task changer", "Layout style · Opening · Swipe to close"),
+            new Feature("mediaoutput", dev.stormovar.homeupnext.mediaoutput.SettingsActivity.class,
+                    R.drawable.ic_feat_mediaoutput, 0xFF29A8E8,
+                    "Media output", "Popup card · Player · Colours"),
             // No switch: opens the global backup screen.
             new Feature(null, BackupActivity.class,
                     R.drawable.ic_feat_backup, 0xFFE0A030,
@@ -97,6 +100,7 @@ public class HomeActivity extends Activity {
 
         LinearLayout content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
+        keepNewFeaturesOff();
         content.addView(header());
         content.addView(masterPill(), new LinearLayout.LayoutParams(-1, dp(64)));
 
@@ -117,8 +121,9 @@ public class HomeActivity extends Activity {
             if (row.getChildCount() == 2 || wide) row = null;
         }
 
-        TextView foot = M3.text(this, "In Vector, enable HomeUp Next with One UI Home and System Framework "
-                + "in its scope, then force stop One UI Home. Tap a card for its options and preview.",
+        TextView foot = M3.text(this, "In Vector, enable HomeUp Next with One UI Home, System Framework "
+                + "and System UI in its scope, then force stop One UI Home (System UI for Media output). "
+                + "Tap a card for its options and preview.",
                 13, 400, col.onSurfaceVariant);
         foot.setGravity(Gravity.CENTER);
         foot.setLineSpacing(0, 1.25f);
@@ -214,6 +219,20 @@ public class HomeActivity extends Activity {
     private boolean anyFeatureOn() {
         for (Feature f : FEATURES) if (f.prefs != null && prefs(f).getBoolean("enabled", true)) return true;
         return false;
+    }
+
+    /**
+     * After an update that adds a feature while the master switch is off: the new one has no
+     * "enabled" value and would count as on, which would turn the master back on. Store it as off,
+     * to come back on with the others.
+     */
+    private void keepNewFeaturesOff() {
+        if (masterOn()) return;
+        for (Feature f : FEATURES) {
+            if (f.prefs == null || prefs(f).contains("enabled")) continue;
+            prefs(f).edit().putBoolean("enabled", false).apply();
+            home.edit().putBoolean(SAVED + f.prefs, true).apply();
+        }
     }
 
     /** Master off: remember each feature, switch all off. Master on: bring the states back. */

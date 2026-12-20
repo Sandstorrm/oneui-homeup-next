@@ -18,6 +18,7 @@ public class HomeUpHook implements IXposedHookLoadPackage {
             new dev.stormovar.homeupnext.cylinder.MainHook(),
             new dev.stormovar.homeupnext.gravitation.MainHook(),
             new dev.stormovar.homeupnext.taskchanger.MainHook(),
+            new dev.stormovar.homeupnext.mediaoutput.MainHook(),
     };
 
     @Override

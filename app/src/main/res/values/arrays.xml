@@ -1,8 +1,10 @@
 <resources>
-    <!-- Default Vector scope: One UI Home (all four features) + System Framework (unlock animation
-         hides the launcher's screenshot starting window so icons don't flash before flying in). -->
+    <!-- Default Vector scope: One UI Home (the home screen features) + System Framework (unlock
+         animation hides the launcher's screenshot starting window so icons don't flash before flying
+         in) + System UI (media output panel). -->
     <string-array name="xposed_scope">
         <item>com.sec.android.app.launcher</item>
         <item>android</item>
+        <item>com.android.systemui</item>
     </string-array>
 </resources>

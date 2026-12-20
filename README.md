@@ -11,6 +11,7 @@ Not affiliated with Samsung or Good Lock's Home Up.
 | **Page effects** | Cylinder Reborn's 62 Lua effects (cube, stairs, spin, wave...) on home screen page swipes, alone, combined or random. | `oneui-cylinder` |
 | **Gravitation** | Shake the phone and the icons come loose, fall with tilt gravity, collide and spin. Shake again to put them back. | `oneui-gravitation` |
 | **Task changer** | Twelve extra styles for the recent apps cards (cover flow, carousel, cube, arc, fan, depth, wave, tumble, spiral, accordion, elastic, 3D cube), five opening animations, four swipe-to-close effects (shrink, spin away, fling back, dissolve), cards that swing with the swipe, and dim / blur / black-and-white for the side cards. Works on top of One UI's and Home Up's own layouts. | new |
+| **Media output** | Restyles One UI's media output panel (it lives in SystemUI): overall panel opacity, the highlight behind the selected device, accent colour of the controls, and the corner radius when the panel floats. Applies the next time the panel opens. By default it also makes the media player's output button and the "Media output" button under the brightness slider open the media output list inside the quick panel's Compose detail card, the same frame the Wi-Fi and Bluetooth details use, instead of the full media output scene; by default the card shows a player (album art, title, progress, previous / play / next) above the device list. The roundness of the player's bottom corners can be changed or turned off. | new |
 
 The hooks are the same code as the standalone modules, moved into one app. Each feature has its own
 screen with its options and live preview (unlock, app open, page effects, Gravitation). The main
@@ -34,6 +35,7 @@ Their settings don't carry over; HomeUp Next starts at the defaults.
    - **One UI Home** (`com.sec.android.app.launcher`): all four features.
    - **System Framework** (`android`): only for the unlock animation, it hides the launcher screenshot
      that briefly flashes the icons before they fly in.
+   - **System UI** (`com.android.systemui`): only for Media output.
 3. Reboot once (System Framework changes need it). After that, a force stop of One UI Home is enough
    for updates.
 4. Open HomeUp Next, switch features on or off, tap one for its options and preview.
@@ -55,6 +57,7 @@ dev.stormovar.homeupnext
 ├── appopen/          MainHook, DepthAnimator, StyleTransitions (window styles), StyleMath, Config, settings + provider
 ├── cylinder/         MainHook, PageEffects, Lua engine/, preview pager, settings + provider
 ├── gravitation/      MainHook, GravityController, Physics, preview, settings + provider
+├── mediaoutput/      MainHook + CardCompose + PlayerHeader (run in SystemUI), Config, settings + provider
 └── taskchanger/      MainHook, RecentsFx (finds the cards), CardEngine + Fx (styles), preview, settings + provider
 ```
 

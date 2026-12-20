@@ -44,7 +44,7 @@ import dev.stormovar.homeupnext.ui.Page;
 public class BackupActivity extends Activity {
 
     /** Every settings file that belongs in a backup. Debug status and logs stay out. */
-    static final String[] FILES = {"unlock", "appopen", "cylinder", "gravitation", "taskchanger", "home"};
+    static final String[] FILES = {"unlock", "appopen", "cylinder", "gravitation", "taskchanger", "mediaoutput", "home"};
     /** Keys that describe this phone's backups rather than a setting. */
     static final String LAST_BACKUP = "last_backup", LAST_RESTORE = "last_restore";
     private static final String FORMAT = "homeupnext-backup";
